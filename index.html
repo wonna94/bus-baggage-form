@@ -1018,14 +1018,19 @@
       }
       totalTopW += sg.w + (idx < segs.length - 1 ? gapItem : 0);
     });
-    // Draw official CI logo inside top-left of table header
+    // Draw official CI logo centered directly above "[ ] 짐 분실  [ ] 짐 바뀜"
     const topCenterY = Y + 44;
     const ciW = 280;
+    ctx.font = `700 36px ${fontFamily}`;
+    const swapGroupEnd = X + 269 + ctx.measureText("짐 바뀜").width;
+    const swapGroupCenter = (X + 30 + swapGroupEnd) / 2;
+    const ciX = Math.round(swapGroupCenter - ciW / 2);
     if (ciLogoImg.complete && ciLogoImg.naturalWidth > 0) {
       const ciH = Math.round(ciW * (ciLogoImg.naturalHeight / ciLogoImg.naturalWidth));
-      ctx.drawImage(ciLogoImg, X + 26, Math.round(topCenterY - ciH / 2), ciW, ciH);
+      ctx.drawImage(ciLogoImg, ciX, Math.round(topCenterY - ciH / 2), ciW, ciH);
     }
-    const rightAreaStart = X + 26 + ciW + 24;
+    ctx.font = `700 38px ${fontFamily}`;
+    const rightAreaStart = ciX + ciW + 24;
     const rightAreaW = (X + TW - 26) - rightAreaStart;
     let cx = rightAreaStart + (rightAreaW - totalTopW) / 2;
     segs.forEach((sg, idx) => {
