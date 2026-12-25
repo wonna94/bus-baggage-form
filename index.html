@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>버스 짐바뀜 대장</title>
+<title>버스 짐분실•짐바뀜</title>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="manifest" href="manifest.webmanifest">
@@ -295,7 +295,7 @@
   <div class="header">
     <div class="header-top">
       <div>
-        <h1>🧳 버스 짐바뀜 대장</h1>
+        <h1>🧳 버스 짐분실•짐바뀜</h1>
         <p>작성된 대장은 이 기기에서만 볼 수 있어요</p>
       </div>
       <button type="button" class="btn-new-top" id="newFormTopBtn">+ 새로 작성</button>
@@ -454,7 +454,7 @@
       </div>
       <div class="extra-check-item" data-extra="3">
         <div class="extra-check-head"><span>③ 안내데스크</span></div>
-        <div class="extra-check-note"><input type="text" class="extra-note-inp" placeholder="메모 (선택, 예: L5M 유선컨택 완료)" /></div>
+        <div class="extra-check-note"><input type="text" class="extra-note-inp" id="extraDeskNote" placeholder="메모 (선택, 예: L5M 유선컨택 완료)" /></div>
         <span class="chk-mark extra-chk-right">☐</span>
       </div>
       <div class="extra-check-item" data-extra="4" style="margin-bottom:0;">
@@ -599,6 +599,48 @@
       return `${d.slice(0,2)}-${d.slice(2,6)}-${d.slice(6,10)}`;
     }
     return s;
+  }
+
+  // Hangul-to-English counter code converter for ③ 안내데스크 memo input
+  function convertDeskCounters(str) {
+    let out = String(str || '');
+    out = out.replace(/ㅣ(?=[0-9])/g, 'L');
+    out = out.replace(/ㅊ(?=[0-9])/g, 'C');
+    const counterJamoMap = [
+      ['L3ㅊ', 'L3C'], ['L3ㅇ', 'L3D'], ['L5ㅡ', 'L5M'],
+      ['L3ㅁ', 'L3A'], ['L5ㅁ', 'L5A'], ['C5ㅡ', 'C5M'],
+      ['ㅣ3ㅊ', 'L3C'], ['ㅣ3ㅇ', 'L3D'], ['ㅣ5ㅡ', 'L5M'],
+      ['ㅁㄷ', 'AE'], ['ㅁㅈ', 'AW'], ['ㅊ5ㅡ', 'C5M'],
+      ['ㅣ3ㅁ', 'L3A'], ['ㅣ5ㅁ', 'L5A'], ['ㅜㅐㅇ', 'NOD']
+    ];
+    for (const [jamo, eng] of counterJamoMap) {
+      out = out.split(jamo).join(eng);
+    }
+    out = out.replace(/[a-z]+/g, m => m.toUpperCase());
+    return out;
+  }
+  const extraDeskNoteEl = document.getElementById('extraDeskNote');
+  if (extraDeskNoteEl) {
+    extraDeskNoteEl.addEventListener('input', (e) => {
+      if (e.isComposing) return;
+      const cur = extraDeskNoteEl.value;
+      const next = convertDeskCounters(cur);
+      if (next !== cur) {
+        const pos = extraDeskNoteEl.selectionStart;
+        extraDeskNoteEl.value = next;
+        if (pos !== null) {
+          try { extraDeskNoteEl.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      }
+    });
+    extraDeskNoteEl.addEventListener('compositionend', () => {
+      const next = convertDeskCounters(extraDeskNoteEl.value);
+      if (next !== extraDeskNoteEl.value) extraDeskNoteEl.value = next;
+    });
+    extraDeskNoteEl.addEventListener('blur', () => {
+      const next = convertDeskCounters(extraDeskNoteEl.value);
+      if (next !== extraDeskNoteEl.value) extraDeskNoteEl.value = next;
+    });
   }
 
   function nowHHMM(){

@@ -1,6 +1,6 @@
 {
-  "name": "버스 짐바뀜 대장",
-  "short_name": "버스 짐바뀜 대장",
+  "name": "버스 짐분실•짐바뀜",
+  "short_name": "버스 짐분실•짐바뀜",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FFFFFF",
