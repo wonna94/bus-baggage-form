@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>버스 짐바뀜 대장</title>
+<style>
+  :root {
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --text: #111827;
+    --sub: #6B7280;
+    --border: #E5E7EB;
+    --blue: #2563EB;
+    --blue-dark: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --navy: #0F172A;
+    --green: #16A34A;
+    --green-soft: #DCFCE7;
+    --red: #DC2626;
+    --red-soft: #FEE2E2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding-bottom: 40px; }
+  .header {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 0;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 18px; font-weight: 800; color: var(--navy); letter-spacing: -0.3px; }
+  .header p { margin: 2px 0 0; font-size: 12px; color: var(--sub); }
+  .btn-new-top {
+    border: 1.5px solid #BFDBFE; background: var(--blue-soft); color: var(--blue);
+    border-radius: 10px; padding: 7px 11px; font-size: 12.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .btn-new-top:active { background: #DBEAFE; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .tab-btn {
+    border: none; background: transparent;
+    padding: 10px 6px; font-size: 13px; font-weight: 700; color: var(--sub);
+    border-bottom: 2.5px solid transparent; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .badge-cnt {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: var(--blue-soft); color: var(--blue);
+  }
+  .content { padding: 14px 14px 20px; display: none; }
+  .content.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  .card-title {
+    font-size: 14px; font-weight: 800; color: var(--navy);
+    margin: 0 0 11px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title span.sub { font-size: 11px; font-weight: 600; color: var(--sub); }
+  .seg-row { display: grid; gap: 6px; margin-bottom: 10px; }
+  .seg-2 { grid-template-columns: 1fr 1fr; }
+  .seg-3 { grid-template-columns: repeat(3, 1fr); }
+  .seg-4 { grid-template-columns: repeat(4, 1fr); }
+  .seg-5 { grid-template-columns: repeat(5, 1fr); }
+  .chip-grid-t1 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+  .chip-grid-t1-b { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .seg-btn {
+    border: 1.5px solid var(--border); background: #FFFFFF; color: #374151;
+    border-radius: 11px; padding: 9px 6px; font-size: 13px; font-weight: 700;
+    font-family: inherit; cursor: pointer; text-align: center; min-height: 40px;
+  }
+  .seg-btn.active {
+    background: var(--blue-soft); border-color: var(--blue); color: var(--blue);
+  }
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 700; color: #374151;
+    margin-bottom: 5px;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row-2 > div, .row-3 > div, .row-term-org > div, .row-special > div { min-width: 0; }
+  .row-term-org { display: grid; grid-template-columns: 1fr 1.65fr; gap: 8px; }
+  .row-3 { display: grid; grid-template-columns: 0.9fr 1.2fr 0.9fr; gap: 6px; }
+  .row-special { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+  .photo-attach-box {
+    border: 1.5px dashed #CBD5E1; border-radius: 11px; background: #F8FAFC;
+    height: 42px; min-height: 42px; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; cursor: pointer;
+  }
+  .photo-attach-box.compact-w { width: 150px; }
+  .photo-attach-box.has-img { border-style: solid; border-color: #93C5FD; background: #FFFFFF; }
+  .photo-attach-btn {
+    border: none; background: transparent; color: #475569; font-size: 12.5px; font-weight: 700;
+    font-family: inherit; cursor: pointer; width: 100%; height: 100%; padding: 0 6px;
+    display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px;
+  }
+  .photo-thumb { width: 100%; height: 42px; object-fit: cover; display: block; }
+  .photo-del-btn {
+    position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
+    border-radius: 999px; border: none; background: rgba(15,23,42,0.72); color: #FFFFFF;
+    font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .picker-sheet { display: grid; gap: 8px; margin-top: 4px; }
+  .picker-opt {
+    border: 1.5px solid var(--border); background: #FFFFFF; color: var(--navy);
+    border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 800;
+    font-family: inherit; cursor: pointer; text-align: center;
+  }
+  .picker-opt:active { background: var(--blue-soft); border-color: var(--blue); }
+  .seg-row.compact { margin-bottom: 0; gap: 4px; }
+  .seg-row.compact .seg-btn { padding: 9px 4px; font-size: 12.5px; white-space: nowrap; }
+  input[type="text"], input[type="tel"], input[type="date"], textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 10px 11px; font-size: 14px; font-family: inherit; color: var(--text);
+    background: #FFFFFF; outline: none;
+  }
+  input[type="text"], input[type="tel"], input[type="date"] { height: 42px; }
+  input[type="date"] {
+    -webkit-appearance: none; appearance: none;
+    max-width: 100%; min-width: 0; overflow: hidden;
+  }
+  input:focus, textarea:focus { border-color: var(--blue); }
+  textarea { resize: vertical; min-height: 64px; line-height: 1.45; }
+  .check-pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .check-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1.5px solid var(--border); background: #FFFFFF; color: #374151;
+    border-radius: 10px; padding: 8px 11px; font-size: 13px; font-weight: 700;
+    cursor: pointer; user-select: none;
+  }
+  .check-pill.active {
+    background: var(--blue-soft); border-color: var(--blue); color: var(--blue);
+  }
+  .consent-pill {
+    width: 100%; height: 26px; min-height: 26px; justify-content: center;
+    padding: 0 4px; border-width: 1px; border-radius: 8px; line-height: 1;
+    background: #FAFBFC; white-space: nowrap;
+  }
+  .consent-pill.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .extra-check-item {
+    border: 1px solid var(--border); border-radius: 11px; padding: 0 10px;
+    margin-bottom: 7px; background: #FAFBFC;
+    height: 42px; display: flex; align-items: center; gap: 8px;
+  }
+  .extra-check-item.active { border-color: #93C5FD; background: #F8FAFF; }
+  .extra-check-head {
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    font-size: 13px; font-weight: 700; color: #1F2937; flex: 1; min-width: 0;
+    height: 100%; gap: 8px;
+  }
+  .extra-check-head > span:first-child { white-space: nowrap; flex-shrink: 0; }
+  .extra-check-note {
+    display: none; flex: 1; min-width: 0;
+  }
+  .extra-check-item.active .extra-check-note { display: block; }
+  .extra-check-item.active .extra-check-head { flex: 0 0 94px; }
+  .extra-check-item .extra-note-inp {
+    width: 100%; height: 28px; padding: 0 8px; font-size: 12.5px;
+    border-radius: 7px; border: 1px solid #BFDBFE; background: #FFFFFF;
+  }
+  .extra-chk-right {
+    cursor: pointer; font-size: 14px; flex-shrink: 0; display: flex; align-items: center; height: 100%;
+  }
+  .btn-primary {
+    width: 100%; border: none; background: var(--blue); color: #FFFFFF;
+    border-radius: 13px; padding: 14px; font-size: 15px; font-weight: 800;
+    font-family: inherit; cursor: pointer; min-height: 50px;
+  }
+  .btn-primary:active { background: var(--blue-dark); }
+  .btn-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 6px; }
+  .btn-row.is-edit { grid-template-columns: 1fr 1fr; }
+  .btn-ghost {
+    border: 1.5px solid var(--border); background: #FFFFFF; color: #374151;
+    border-radius: 13px; padding: 14px; font-size: 14px; font-weight: 700;
+    font-family: inherit; cursor: pointer; min-height: 50px;
+  }
+  .btn-row:not(.is-edit) #resetBtn {
+    padding: 0 14px; min-width: 78px; font-size: 13px; color: #6B7280; white-space: nowrap;
+  }
+  .btn-row:not(.is-edit) #resetBtn.armed {
+    color: #FFFFFF; padding: 0 14px;
+  }
+  .btn-ghost.armed {
+    background: var(--red); border-color: var(--red); color: #FFFFFF;
+  }
+  /* Tab 2 list */
+  .term-filter {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+  }
+  .tf-btn {
+    border: 1.5px solid var(--border); background: #FFFFFF; color: var(--sub);
+    border-radius: 11px; padding: 8px; font-size: 13px; font-weight: 800;
+    font-family: inherit; cursor: pointer;
+  }
+  .tf-btn.active { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+  .list-card {
+    background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px 14px; margin-bottom: 10px;
+    transition: background-color 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+  }
+  .list-card.just-moved {
+    background: #EFF6FF; border-color: #3B82F6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+  }
+  .list-card.just-moved.is-closed {
+    background: #F0FDF4; border-color: #22C55E;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+  }
+  .list-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .badge-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .tag {
+    display: inline-block; padding: 3px 8px; border-radius: 7px;
+    font-size: 11px; font-weight: 800;
+  }
+  .tag-blue { background: var(--blue-soft); color: var(--blue); }
+  .tag-gray { background: #F3F4F6; color: #374151; }
+  .tag-green { background: var(--green-soft); color: #15803D; }
+  .tag-red { background: var(--red-soft); color: var(--red); }
+  .list-meta { font-size: 12.5px; color: #374151; line-height: 1.55; }
+  .list-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .list-actions.has-del { grid-template-columns: 1.1fr 0.8fr 1.1fr 0.8fr; }
+  .btn-sm {
+    border: 1px solid var(--border); background: #FFFFFF; color: #374151;
+    border-radius: 9px; padding: 8px 4px; font-size: 12px; font-weight: 700;
+    font-family: inherit; cursor: pointer;
+  }
+  .btn-sm.primary { background: var(--blue-soft); border-color: #BFDBFE; color: var(--blue); }
+  .btn-sm.done { background: var(--green-soft); border-color: #86EFAC; color: #15803D; }
+  .btn-sm.danger { background: #FFFFFF; border-color: #FECACA; color: var(--red); }
+  .btn-sm.danger.armed { background: var(--red); border-color: var(--red); color: #FFFFFF; }
+  .empty-state {
+    text-align: center; padding: 44px 16px; color: var(--sub); font-size: 13px; line-height: 1.6;
+  }
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #FFFFFF; border-radius: 18px; width: 100%; max-width: 480px;
+    max-height: 90vh; overflow-y: auto; padding: 16px;
+  }
+  .modal-title { margin: 0 0 10px; font-size: 16px; font-weight: 800; color: var(--navy); }
+  .preview-img {
+    width: 100%; border-radius: 10px; border: 1px solid var(--border);
+    display: block; background: #FFFFFF;
+  }
+  .preview-hint { margin: 8px 0 12px; font-size: 12px; color: var(--sub); text-align: center; }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-outline {
+    border: 1.5px solid var(--border); background: #FFFFFF; color: #374151;
+    border-radius: 11px; padding: 12px; font-size: 14px; font-weight: 700;
+    font-family: inherit; cursor: pointer;
+  }
+  .btn-share {
+    border: none; background: var(--blue); color: #FFFFFF;
+    border-radius: 11px; padding: 12px; font-size: 14px; font-weight: 800;
+    font-family: inherit; cursor: pointer;
+  }
+  .toast {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.95);
+    background: rgba(17, 24, 39, 0.92); color: #FFFFFF;
+    padding: 11px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; z-index: 90;
+    white-space: nowrap; text-align: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>🧳 버스 짐바뀜 대장</h1>
+        <p>작성 후 이미지 공유로 바로 보고하세요</p>
+      </div>
+      <button type="button" class="btn-new-top" id="newFormTopBtn">+ 새로 작성</button>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="tab1">📝 대장 작성</button>
+      <button type="button" class="tab-btn" data-tab="tab2">📋 접수 목록 <span class="badge-cnt" id="listBadge">0</span></button>
+    </div>
+  </div>
+
+  <!-- TAB 1: 작성 -->
+  <div class="content active" id="tab1">
+    <div class="card">
+      <div class="card-title">1. 접수 기본 정보 <span class="sub" id="editModeBadge" style="display:none;color:#2563EB;">수정 중</span></div>
+      <div class="row-2" style="margin-bottom:10px;">
+        <div class="field" style="margin-bottom:0;">
+          <label>구분</label>
+          <div class="seg-row seg-2 compact" id="caseTypeSeg">
+            <button type="button" class="seg-btn" data-type="lost">짐 분실</button>
+            <button type="button" class="seg-btn active" data-type="swap">짐 바뀜</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>터미널</label>
+          <div class="seg-row seg-2 compact" id="termSeg">
+            <button type="button" class="seg-btn active" data-val="T1">T1</button>
+            <button type="button" class="seg-btn" data-val="T2">T2</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>접수처(위치)</label>
+        <div id="locBtns"></div>
+        <input type="text" id="locCustom" placeholder="접수처 위치 직접 입력" style="display:none;margin-top:6px;" />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>접수 날짜</label>
+          <input type="date" id="recDate" />
+        </div>
+        <div class="field">
+          <label>접수 시간</label>
+          <input type="text" id="recTime" style="text-align:center;" placeholder="예: 1228" inputmode="numeric" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. 버스 및 도착 정보</div>
+      <div class="row-2" style="margin-bottom:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;min-width:0;">
+          <div class="field" style="margin-bottom:0;min-width:0;">
+            <label>버스 번호</label>
+            <input type="text" id="busNo" style="padding:10px 8px;" placeholder="예: 8832" />
+          </div>
+          <div class="field" style="margin-bottom:0;min-width:0;">
+            <label>버스 출발지</label>
+            <input type="text" id="busOrigin" style="padding:10px 8px;" placeholder="예: 덕소" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>출발시간</label>
+          <input type="text" id="busTime" placeholder="예: 1000" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field" style="margin-bottom:0;">
+          <label>도착 터미널</label>
+          <div class="seg-row seg-2 compact" id="arrTermSeg">
+            <button type="button" class="seg-btn active" data-arr="T1">T1</button>
+            <button type="button" class="seg-btn" data-arr="T2">T2</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>T1 / T2 도착시간</label>
+          <input type="text" id="arrTime" placeholder="예: 1210" inputmode="numeric" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. 승객 정보</div>
+      <div class="row-2">
+        <div class="field">
+          <label>이름</label>
+          <input type="text" id="paxName" placeholder="예: 배준희 / WANGZIMING" />
+        </div>
+        <div class="field">
+          <label>전화번호</label>
+          <input type="tel" id="paxPhone" placeholder="예: 010-1234-5678" />
+        </div>
+      </div>
+      <div class="row-2" style="margin-bottom:10px;">
+        <button type="button" class="check-pill consent-pill" id="agreePrivacyBtn" style="font-size:12px;">☐ 개인정보 제공 동의</button>
+        <button type="button" class="check-pill consent-pill" id="agreeContactBtn" style="font-size:12px;">☐ 상대방에게 연락처 제공 동의</button>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>항공편 정보 (한영 자동변환)</label>
+        <input type="text" id="paxFlight" placeholder="예: KE222 뉴욕 11:30" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. 분실(찾는) 짐 특징</div>
+      <div class="row-2" style="margin-bottom:10px;">
+        <div class="field" style="margin-bottom:0;">
+          <label>색상</label>
+          <input type="text" id="bagColor" placeholder="예: 검정색" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>브랜드</label>
+          <input type="text" id="bagBrand" placeholder="예: 샘소나이트 / X" />
+        </div>
+      </div>
+      <div class="row-2" style="margin-bottom:0;">
+        <div class="field" style="margin-bottom:0;">
+          <label>기타 특징</label>
+          <input type="text" id="bagEtc" placeholder="예: 네임택 달려있음" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>찾는짐 사진 (선택사항)</label>
+          <div class="photo-attach-box" id="lostPhotoAttachBox" style="width:100%;">
+            <button type="button" class="photo-attach-btn">📷<span>찾는짐 사진</span></button>
+          </div>
+          <input type="file" id="lostPhotoInp" accept="image/*" style="display:none;" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">5. 특이사항 <span class="sub">바뀐 경우 바뀐짐 특징</span></div>
+      <div class="row-special">
+        <div>
+          <textarea id="specialNote" style="height:42px;min-height:42px;padding:10px 11px;line-height:1.3;resize:none;overflow-y:auto;" placeholder="예: 남은짐 없었다고 함"></textarea>
+        </div>
+        <div>
+          <div class="photo-attach-box" id="photoAttachBox">
+            <button type="button" class="photo-attach-btn" id="openPhotoPickerBtn">📷<span>바뀐짐 사진</span></button>
+          </div>
+          <input type="file" id="photoLibraryInp" accept="image/*" style="display:none;" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">6. 추가 확인사항</div>
+      <div class="extra-check-item" data-extra="1">
+        <div class="extra-check-head"><span>① 방송송출</span></div>
+        <div class="extra-check-note"><input type="text" class="extra-note-inp" placeholder="메모 (선택, 예: 12:30 송출)" /></div>
+        <span class="chk-mark extra-chk-right">☐</span>
+      </div>
+      <div class="extra-check-item" data-extra="2">
+        <div class="extra-check-head"><span>② 버스회사전화</span></div>
+        <div class="extra-check-note"><input type="text" class="extra-note-inp" placeholder="메모 (선택, 예: 버스회사 불통)" /></div>
+        <span class="chk-mark extra-chk-right">☐</span>
+      </div>
+      <div class="extra-check-item" data-extra="3">
+        <div class="extra-check-head"><span>③ 안내데스크</span></div>
+        <div class="extra-check-note"><input type="text" class="extra-note-inp" placeholder="메모 (선택, 예: L5M 유선컨택 완료)" /></div>
+        <span class="chk-mark extra-chk-right">☐</span>
+      </div>
+      <div class="extra-check-item" data-extra="4" style="margin-bottom:0;">
+        <div class="extra-check-head"><span>④ 유실물관리소</span></div>
+        <div class="extra-check-note"><input type="text" class="extra-note-inp" placeholder="메모 (선택, 예: 유선컨택 완료)" /></div>
+        <span class="chk-mark extra-chk-right">☐</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" id="generateBtn">작성 완료</button>
+      <button type="button" class="btn-ghost" id="resetBtn">초기화</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: 접수 목록 -->
+  <div class="content" id="tab2">
+    <div class="term-filter" id="listFilter">
+      <button type="button" class="tf-btn active" data-filter="OPEN">진행중 (0)</button>
+      <button type="button" class="tf-btn" data-filter="CLOSED">상황종료 (0)</button>
+      <button type="button" class="tf-btn" data-filter="ALL">전체 (0)</button>
+    </div>
+    <div id="recordList"></div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-backdrop" id="imgModal">
+  <div class="modal">
+    <h3 class="modal-title" id="imgModalTitle">보고용 양식 이미지</h3>
+    <img id="previewImg" class="preview-img" alt="버스 짐바뀜 대장" style="margin-bottom:10px;" />
+    <img id="previewLostImg" class="preview-img" alt="찾는짐 사진" style="display:none;margin-bottom:10px;" />
+    <img id="previewExtraImg" class="preview-img" alt="첨부한 짐 사진" style="display:none;margin-bottom:10px;" />
+    <p style="margin:0 0 12px;font-size:12px;color:#6B7280;text-align:center;line-height:1.45;">‘이미지 공유’로 바로 전송할 수 있어요.<br>갤럭시 카톡에서는 이미지를 꾹 눌러도 저장돼요.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-outline" id="closeModalBtn">닫기</button>
+      <a class="btn-share" id="shareImgBtn" download="버스짐바뀜대장.png" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">이미지 공유</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const STORAGE_KEY = "bus_baggage_logs_v1";
+  const COUNTERS = {
+    T1: ["L3C", "L5M", "AE", "AW", "C5M"],
+    T2: ["L3A", "L5A", "NOD"]
+  };
+
+  // 한영 자모 자동변환 (전동차 신청 폼과 동일)
+  const JAMO_TO_ENG = {
+    'ㄱ': 'R', 'ㄲ': 'R', 'ㄳ': 'RT', 'ㄴ': 'S', 'ㄵ': 'SW', 'ㄶ': 'SG',
+    'ㄷ': 'E', 'ㄸ': 'E', 'ㄹ': 'F', 'ㄺ': 'FR', 'ㄻ': 'FA', 'ㄼ': 'FQ',
+    'ㄽ': 'FT', 'ㄾ': 'FX', 'ㄿ': 'FV', 'ㅀ': 'FG', 'ㅁ': 'A', 'ㅂ': 'Q',
+    'ㅃ': 'Q', 'ㅄ': 'QT', 'ㅅ': 'T', 'ㅆ': 'T', 'ㅇ': 'D', 'ㅈ': 'W',
+    'ㅉ': 'W', 'ㅊ': 'C', 'ㅋ': 'Z', 'ㅌ': 'X', 'ㅍ': 'V', 'ㅎ': 'G',
+    'ㅏ': 'K', 'ㅐ': 'O', 'ㅑ': 'I', 'ㅒ': 'O', 'ㅓ': 'J', 'ㅔ': 'P',
+    'ㅕ': 'U', 'ㅖ': 'P', 'ㅗ': 'H', 'ㅘ': 'HK', 'ㅙ': 'HO', 'ㅚ': 'HL',
+    'ㅛ': 'Y', 'ㅜ': 'N', 'ㅝ': 'NJ', 'ㅞ': 'NP', 'ㅟ': 'NL', 'ㅠ': 'B',
+    'ㅡ': 'M', 'ㅢ': 'ML', 'ㅣ': 'L'
+  };
+  const CHOSEONG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  const JUNGSEONG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+  const JONGSEONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+  function hangulSyllableToEng(ch){
+    const code = ch.charCodeAt(0) - 0xAC00;
+    if(code < 0 || code > 11171) return ch;
+    const cho = Math.floor(code / (21 * 28));
+    const jung = Math.floor((code % (21 * 28)) / 28);
+    const jong = code % 28;
+    return (JAMO_TO_ENG[CHOSEONG[cho]] || '') + (JAMO_TO_ENG[JUNGSEONG[jung]] || '') + (jong ? (JAMO_TO_ENG[JONGSEONG[jong]] || '') : '');
+  }
+  function convertImmediateJamo(text, allowSyllableDigit){
+    let s = String(text || '').replace(/[a-z]/g, c => c.toUpperCase());
+    s = s.replace(/[ㅏ-ㅣ]/g, ch => JAMO_TO_ENG[ch] || ch);
+    s = s.replace(/[ㄱ-ㅎ]{2,}/g, seq => Array.from(seq).map(c => JAMO_TO_ENG[c] || c).join(''));
+    s = s.replace(/([ㄱ-ㅎ])([0-9])/g, (_, c, d) => (JAMO_TO_ENG[c] || c) + d);
+    if(allowSyllableDigit){
+      s = s.replace(/(^|[\sA-Z0-9])([가-힣])([0-9]+)/g, (_, pre, syl, num) => pre + hangulSyllableToEng(syl) + num);
+    }
+    return s;
+  }
+  function convertJamoTokensToEng(text, allowSyllableDigit){
+    let s = convertImmediateJamo(text, allowSyllableDigit);
+    s = s.replace(/[ㄱ-ㅎㅏ-ㅣ0-9A-Za-z]+/g, token => {
+      if(!/[ㄱ-ㅎㅏ-ㅣ]/.test(token)) return token.toUpperCase();
+      let out = '';
+      for(const ch of token) out += JAMO_TO_ENG[ch] || ch.toUpperCase();
+      return out;
+    });
+    return s;
+  }
+
+  function normalizeTimeParts(raw){
+    const s = String(raw || '').trim();
+    if(!s) return null;
+    const km = s.match(/^(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분?)?$/);
+    if(km){
+      const hh = parseInt(km[1],10), mm = km[2] ? parseInt(km[2],10) : 0;
+      if(hh>=0 && hh<=23 && mm>=0 && mm<=59) return { hh: String(hh), mm: String(mm).padStart(2,'0'), colon: `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`, kor: `${hh}시 ${String(mm).padStart(2,'0')}분` };
+    }
+    const sm = s.match(/^(\d{1,2})\s*[:.\-\s]\s*(\d{1,2})$/);
+    if(sm){
+      const hh = parseInt(sm[1],10), mm = parseInt(sm[2],10);
+      if(hh>=0 && hh<=23 && mm>=0 && mm<=59) return { hh: String(hh), mm: String(mm).padStart(2,'0'), colon: `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`, kor: `${hh}시 ${String(mm).padStart(2,'0')}분` };
+    }
+    const d = s.replace(/\D/g, '');
+    if(d.length === 4){
+      const hh = parseInt(d.slice(0,2),10), mm = parseInt(d.slice(2,4),10);
+      if(hh>=0 && hh<=23 && mm>=0 && mm<=59) return { hh: String(hh), mm: String(mm).padStart(2,'0'), colon: `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`, kor: `${hh}시 ${String(mm).padStart(2,'0')}분` };
+    }
+    if(d.length === 3){
+      const hh = parseInt(d.slice(0,1),10), mm = parseInt(d.slice(1,3),10);
+      if(hh>=0 && hh<=23 && mm>=0 && mm<=59) return { hh: String(hh), mm: String(mm).padStart(2,'0'), colon: `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`, kor: `${hh}시 ${String(mm).padStart(2,'0')}분` };
+    }
+    return null;
+  }
+
+  function todayStr(){
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function nowMMDDHHMM(){
+    const d = new Date();
+    return `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+
+  function formatPhone(raw){
+    const s = String(raw || "").trim();
+    if(!s) return "";
+    const d = s.replace(/\D/g, "");
+    if(d.length === 11 && d.startsWith("01")){
+      return `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7,11)}`;
+    }
+    if(d.length === 10 && d.startsWith("01")){
+      return `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6,10)}`;
+    }
+    if(d.length === 10 && d.startsWith("02")){
+      return `${d.slice(0,2)}-${d.slice(2,6)}-${d.slice(6,10)}`;
+    }
+    return s;
+  }
+
+  function nowHHMM(){
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+  let state = {
+    editingId: null,
+    term: "T1",
+    org: "안내데스크",
+    caseLost: false,
+    caseSwap: true,
+    loc: "L5M",
+    arrTerm: "T1",
+    agreePrivacy: false,
+    agreeContact: false,
+    nametag: "X",
+    closed: false,
+    closedAt: null,
+    lostPhoto: null,
+    bagPhoto: null,
+    listFilter: "OPEN",
+    highlightId: null,
+    extras: { "1": {checked:false, note:""}, "2": {checked:false, note:""}, "3": {checked:false, note:""}, "4": {checked:false, note:""} }
+  };
+
+  let lastDataUrl = null;
+  let lastBlob = null;
+  let lastLostPhotoUrl = null;
+  let lastLostPngBlob = null;
+  let lastExtraPhotoUrl = null;
+  let lastExtraPngBlob = null;
+
+  function showToast(msg, anchorY){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    const vh = window.innerHeight || 700;
+    if(typeof anchorY === "number" && Number.isFinite(anchorY)){
+      const clampedY = Math.max(72, Math.min(vh - 72, Math.round(anchorY)));
+      t.style.top = clampedY + "px";
+    } else {
+      t.style.top = "50%";
+    }
+    t.classList.add("show");
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  function loadRecords(){
+    try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    catch(_){ return []; }
+  }
+  function saveRecords(arr){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    document.getElementById("listBadge").textContent = arr.filter(r => !r.closed).length;
+  }
+
+  function renderLocButtons(){
+    const box = document.getElementById("locBtns");
+    const list = COUNTERS[state.term];
+    if(!list.includes(state.loc)) state.loc = list[0];
+    const cls = state.term === "T1" ? "seg-5" : "seg-3";
+    box.innerHTML = `<div class="seg-row ${cls} compact">${list.map(c=>`<button type="button" class="seg-btn ${state.loc===c?'active':''}" data-loc="${c}">${c}</button>`).join("")}</div>`;
+    box.querySelectorAll("[data-loc]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.loc = btn.dataset.loc;
+        renderLocButtons();
+      });
+    });
+    document.getElementById("locCustom").style.display = "none";
+  }
+
+  function syncButtonsUI(){
+    document.querySelectorAll("#termSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === state.term));
+    document.querySelector('#caseTypeSeg [data-type="lost"]').classList.toggle("active", state.caseLost);
+    document.querySelector('#caseTypeSeg [data-type="swap"]').classList.toggle("active", state.caseSwap);
+    document.querySelector('#arrTermSeg [data-arr="T1"]').classList.toggle("active", state.arrTerm === "T1");
+    document.querySelector('#arrTermSeg [data-arr="T2"]').classList.toggle("active", state.arrTerm === "T2");
+
+    const ap = document.getElementById("agreePrivacyBtn");
+    ap.classList.toggle("active", state.agreePrivacy);
+    ap.textContent = (state.agreePrivacy ? "☑ " : "☐ ") + "개인정보 제공 동의";
+
+    const ac = document.getElementById("agreeContactBtn");
+    ac.classList.toggle("active", state.agreeContact);
+    ac.textContent = (state.agreeContact ? "☑ " : "☐ ") + "상대방에게 연락처 제공 동의";
+
+    const spEl = document.getElementById("specialNote");
+    if(spEl) spEl.placeholder = state.caseLost ? "예: 남은짐 없었다고 함" : "예: 손잡이에 스카프 달림";
+
+    document.querySelectorAll(".extra-check-item").forEach(el => {
+      const k = el.dataset.extra;
+      const ex = state.extras[k];
+      el.classList.toggle("active", ex.checked);
+      el.querySelector(".chk-mark").textContent = ex.checked ? "☑" : "☐";
+      el.querySelector(".extra-note-inp").value = ex.note || "";
+    });
+    const isEdit = !!state.editingId;
+    document.getElementById("editModeBadge").style.display = isEdit ? "inline" : "none";
+    const resetBtn = document.getElementById("resetBtn");
+    const genBtn = document.getElementById("generateBtn");
+    const btnRow = genBtn && genBtn.closest(".btn-row");
+    if(btnRow) btnRow.classList.toggle("is-edit", isEdit);
+    if(resetBtn){
+      clearTimeout(resetBtn._armTid);
+      resetBtn.classList.remove("armed");
+      resetBtn.textContent = isEdit ? "수정 완료" : "초기화";
+    }
+    if(genBtn) genBtn.textContent = isEdit ? "이미지 다시 만들기" : "작성 완료";
+    renderLocButtons();
+  }
+
+  function resetForm(){
+    state.editingId = null;
+    state.term = "T1";
+    state.org = "안내데스크";
+    state.caseLost = false;
+    state.caseSwap = true;
+    state.loc = "L5M";
+    state.arrTerm = "T1";
+    state.agreePrivacy = false;
+    state.agreeContact = false;
+    state.nametag = "X";
+    state.closed = false;
+    state.closedAt = null;
+    state.extras = { "1":{checked:false,note:""}, "2":{checked:false,note:""}, "3":{checked:false,note:""}, "4":{checked:false,note:""} };
+    document.getElementById("locCustom").value = "";
+    document.getElementById("recDate").value = todayStr();
+    document.getElementById("recTime").value = nowHHMM();
+    document.getElementById("busNo").value = "";
+    document.getElementById("busOrigin").value = "";
+    document.getElementById("busTime").value = "";
+    document.getElementById("arrTime").value = "";
+    document.getElementById("paxName").value = "";
+    document.getElementById("paxPhone").value = "";
+    document.getElementById("paxFlight").value = "";
+    document.getElementById("bagColor").value = "";
+    document.getElementById("bagBrand").value = "";
+    document.getElementById("bagEtc").value = "";
+    document.getElementById("specialNote").value = "";
+    state.lostPhoto = null;
+    state.bagPhoto = null;
+    renderLostPhotoBox();
+    renderPhotoBox();
+    syncButtonsUI();
+  }
+
+  function renderLostPhotoBox(){
+    const box = document.getElementById("lostPhotoAttachBox");
+    if(state.lostPhoto){
+      box.classList.add("has-img");
+      box.innerHTML = `<img src="${state.lostPhoto}" class="photo-thumb" alt="찾는짐 사진" /><button type="button" class="photo-del-btn" id="removeLostPhotoBtn">✕</button>`;
+      document.getElementById("removeLostPhotoBtn").addEventListener("click", e => {
+        e.stopPropagation();
+        state.lostPhoto = null;
+        renderLostPhotoBox();
+      });
+      box.onclick = () => document.getElementById("lostPhotoInp").click();
+    } else {
+      box.classList.remove("has-img");
+      box.innerHTML = `<button type="button" class="photo-attach-btn">📷<span>찾는짐 사진</span></button>`;
+      box.onclick = () => document.getElementById("lostPhotoInp").click();
+    }
+  }
+
+  function renderPhotoBox(){
+    const box = document.getElementById("photoAttachBox");
+    if(state.bagPhoto){
+      box.classList.add("has-img");
+      box.innerHTML = `<img src="${state.bagPhoto}" class="photo-thumb" alt="첨부 사진" /><button type="button" class="photo-del-btn" id="removePhotoBtn">✕</button>`;
+      document.getElementById("removePhotoBtn").addEventListener("click", e => {
+        e.stopPropagation();
+        state.bagPhoto = null;
+        renderPhotoBox();
+      });
+      box.onclick = () => document.getElementById("photoLibraryInp").click();
+    } else {
+      box.classList.remove("has-img");
+      box.innerHTML = `<button type="button" class="photo-attach-btn" id="openPhotoPickerBtn">📷<span>바뀐짐 사진</span></button>`;
+      box.onclick = () => document.getElementById("photoLibraryInp").click();
+    }
+  }
+
+  function compressImageFile(file, stampText, stampColor, cb){
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1280;
+        let w = img.width, h = img.height;
+        if(w > maxSide || h > maxSide){
+          if(w >= h){ h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        if(stampText){
+          const pad = Math.max(18, Math.round(w * 0.025));
+          const fSz = Math.max(28, Math.round(w * 0.048));
+          ctx.font = `800 ${fSz}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
+          const tw = ctx.measureText(stampText).width;
+          const bw = tw + pad * 1.6;
+          const bh = fSz + pad * 0.9;
+          const bx = w - pad - bw;
+          const by = pad;
+          ctx.save();
+          ctx.fillStyle = stampColor || "rgba(37, 99, 235, 0.92)";
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, bh, Math.round(bh * 0.25));
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "center";
+          ctx.fillText(stampText, bx + bw / 2, by + bh / 2 + 1);
+          ctx.restore();
+        }
+        cb(c.toDataURL("image/jpeg", 0.84));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function dataUrlToPngBlob(dataUrl){
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = img.width; c.height = img.height;
+        c.getContext("2d").drawImage(img, 0, 0);
+        c.toBlob(b => resolve(b), "image/png");
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  function collectFormRecord(){
+    const recTimeParsed = normalizeTimeParts(document.getElementById("recTime").value);
+    const busTimeParsed = normalizeTimeParts(document.getElementById("busTime").value);
+    const arrTimeParsed = normalizeTimeParts(document.getElementById("arrTime").value);
+    const locFinal = state.loc === "입력" ? (document.getElementById("locCustom").value.trim() || "기타") : state.loc;
+    document.querySelectorAll(".extra-check-item").forEach(el => {
+      const k = el.dataset.extra;
+      state.extras[k].note = el.querySelector(".extra-note-inp").value.trim();
+    });
+    return {
+      id: state.editingId || ("bus_" + Date.now()),
+      term: state.term,
+      org: "안내데스크",
+      caseLost: state.caseLost,
+      caseSwap: state.caseSwap,
+      loc: state.loc,
+      locCustom: document.getElementById("locCustom").value.trim(),
+      locFinal,
+      recDate: document.getElementById("recDate").value || todayStr(),
+      recTime: recTimeParsed ? recTimeParsed.colon : document.getElementById("recTime").value.trim(),
+      busNo: document.getElementById("busNo").value.trim(),
+      busOrigin: document.getElementById("busOrigin").value.trim(),
+      busTime: busTimeParsed ? busTimeParsed.colon : document.getElementById("busTime").value.trim(),
+      arrTerm: state.arrTerm,
+      arrTime: arrTimeParsed ? arrTimeParsed.colon : document.getElementById("arrTime").value.trim(),
+      paxName: document.getElementById("paxName").value.trim(),
+      paxPhone: formatPhone(document.getElementById("paxPhone").value),
+      paxFlight: convertJamoTokensToEng(document.getElementById("paxFlight").value.trim(), true),
+      agreePrivacy: state.agreePrivacy,
+      agreeContact: state.agreeContact,
+      bagColor: document.getElementById("bagColor").value.trim(),
+      bagBrand: document.getElementById("bagBrand").value.trim(),
+      bagEtc: document.getElementById("bagEtc").value.trim(),
+      specialNote: document.getElementById("specialNote").value.trim(),
+      lostPhoto: state.lostPhoto || null,
+      bagPhoto: state.bagPhoto || null,
+      extras: JSON.parse(JSON.stringify(state.extras)),
+      closed: state.closed,
+      closedAt: state.closed ? (state.closedAt || nowMMDDHHMM()) : null,
+      updatedAt: Date.now()
+    };
+  }
+
+  function loadRecordIntoForm(rec){
+    state.editingId = rec.id;
+    state.term = rec.term || "T1";
+    state.org = "안내데스크";
+    state.caseLost = !!rec.caseLost;
+    state.caseSwap = !!rec.caseSwap;
+    state.loc = rec.loc || "L5M";
+    state.arrTerm = rec.arrTerm || (rec.arrT2 && !rec.arrT1 ? "T2" : "T1");
+    state.agreePrivacy = !!rec.agreePrivacy;
+    state.agreeContact = !!rec.agreeContact;
+    state.nametag = rec.nametag || "X";
+    state.closed = !!rec.closed;
+    state.closedAt = rec.closedAt || null;
+    state.extras = JSON.parse(JSON.stringify(rec.extras || { "1":{checked:false,note:""}, "2":{checked:false,note:""}, "3":{checked:false,note:""}, "4":{checked:false,note:""} }));
+    document.getElementById("locCustom").value = rec.locCustom || "";
+    document.getElementById("recDate").value = rec.recDate || todayStr();
+    document.getElementById("recTime").value = rec.recTime || "";
+    document.getElementById("busNo").value = rec.busNo || "";
+    document.getElementById("busOrigin").value = rec.busOrigin || "";
+    document.getElementById("busTime").value = rec.busTime || "";
+    document.getElementById("arrTime").value = rec.arrTime || "";
+    document.getElementById("paxName").value = rec.paxName || "";
+    document.getElementById("paxPhone").value = rec.paxPhone || "";
+    document.getElementById("paxFlight").value = rec.paxFlight || "";
+    document.getElementById("bagColor").value = rec.bagColor || "";
+    document.getElementById("bagBrand").value = rec.bagBrand || "";
+    document.getElementById("bagEtc").value = rec.bagEtc || "";
+    document.getElementById("specialNote").value = rec.specialNote || "";
+    state.lostPhoto = rec.lostPhoto || null;
+    state.bagPhoto = rec.bagPhoto || null;
+    renderLostPhotoBox();
+    renderPhotoBox();
+    syncButtonsUI();
+    switchTab("tab1");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function drawCheckbox(ctx, x, y, size, checked){
+    ctx.save();
+    ctx.strokeStyle = "#333333";
+    ctx.lineWidth = 2.8;
+    ctx.strokeRect(x, y, size, size);
+    if(checked){
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 4.8;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(x + size*0.18, y + size*0.52);
+      ctx.lineTo(x + size*0.44, y + size*0.80);
+      ctx.lineTo(x + size*0.90, y + size*0.12);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function wrapTextLines(ctx, text, maxWidth){
+    const raw = String(text || "");
+    if(!raw) return [];
+    const lines = [];
+    raw.split(/\n/).forEach(para => {
+      let cur = "";
+      for(const ch of para){
+        if(ctx.measureText(cur + ch).width > maxWidth && cur){
+          lines.push(cur);
+          cur = ch;
+        } else {
+          cur += ch;
+        }
+      }
+      if(cur) lines.push(cur);
+    });
+    return lines;
+  }
+
+  function fitText(ctx, text, maxW, startSize, minSize, bold){
+    let sz = startSize;
+    while(sz > minSize){
+      ctx.font = `${bold?"700":"500"} ${sz}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
+      if(ctx.measureText(text).width <= maxW) break;
+      sz -= 2;
+    }
+    return sz;
+  }
+
+  function renderFormImage(rec){
+    const W = 1600, H = 1280;
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, W, H);
+
+    const X = 52, Y = 44, TW = W - 104, TH = H - 88;
+    const LW = 490, RW = TW - LW;
+    const LABEL_CLR = "#333333";
+    const VALUE_CLR = "#000000";
+    const LINE_CLR = "#333333";
+
+    ctx.strokeStyle = LINE_CLR;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(X, Y, TW, TH);
+
+    const fontFamily = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.textBaseline = "middle";
+
+    // 상단 헤더 (표 위: 1줄 T1/T2+소속 가운데 정렬, 2줄 분실/바뀜 + 날짜 오른쪽 정렬)
+    const yTopEnd = Y + 148;
+    ctx.beginPath();
+    ctx.moveTo(X, yTopEnd); ctx.lineTo(X + TW, yTopEnd);
+    ctx.stroke();
+
+    // Row 0.1: [ ] T1  [ ] T2  /  [ ] 안내데스크  [ ] 유실물관리소 (완벽한 가운데 정렬)
+    ctx.font = `700 38px ${fontFamily}`;
+    const gapBoxText = 12;
+    const gapItem = 32;
+    const boxSz = 32;
+    const segs = [
+      { label: "T1", checked: rec.term === "T1" },
+      { label: "T2", checked: rec.term === "T2" },
+      { sep: "/" },
+      { label: "안내데스크", checked: true },
+      { label: "유실물관리소", checked: false }
+    ];
+    let totalTopW = 0;
+    segs.forEach((sg, idx) => {
+      if(sg.sep){
+        sg.w = ctx.measureText(sg.sep).width;
+      } else {
+        sg.tw = ctx.measureText(sg.label).width;
+        sg.w = boxSz + gapBoxText + sg.tw;
+      }
+      totalTopW += sg.w + (idx < segs.length - 1 ? gapItem : 0);
+    });
+    let cx = X + (TW - totalTopW) / 2;
+    const topCenterY = Y + 42;
+    segs.forEach((sg, idx) => {
+      if(sg.sep){
+        ctx.fillStyle = LABEL_CLR;
+        ctx.fillText(sg.sep, cx, topCenterY);
+      } else {
+        drawCheckbox(ctx, cx, topCenterY - boxSz/2, boxSz, sg.checked);
+        ctx.fillStyle = LABEL_CLR;
+        ctx.fillText(sg.label, cx + boxSz + gapBoxText, topCenterY);
+      }
+      cx += sg.w + (idx < segs.length - 1 ? gapItem : 0);
+    });
+
+    // Row 0.2: [ ] 짐 분실  [ ] 짐 바뀜  +  날짜 (오른쪽 정렬, 숫자만 검정)
+    const row02Y = Y + 106;
+    ctx.font = `700 36px ${fontFamily}`;
+    drawCheckbox(ctx, X + 30, row02Y - 16, 32, rec.caseLost);
+    ctx.fillStyle = LABEL_CLR;
+    ctx.fillText("짐 분실", X + 74, row02Y);
+    drawCheckbox(ctx, X + 225, row02Y - 16, 32, rec.caseSwap);
+    ctx.fillText("짐 바뀜", X + 269, row02Y);
+
+    const [yy, mm, dd] = (rec.recDate || todayStr()).split("-");
+    const rt = normalizeTimeParts(rec.recTime);
+    const dateParts = [
+      { t: yy || "____", v: true }, { t: " 년 ", v: false },
+      { t: String(parseInt(mm,10) || "__"), v: true }, { t: " 월 ", v: false },
+      { t: String(parseInt(dd,10) || "__"), v: true }, { t: " 일 ", v: false },
+      { t: rt ? rt.hh : "__", v: true }, { t: " 시 ", v: false },
+      { t: rt ? rt.mm : "__", v: true }, { t: " 분", v: false }
+    ];
+    ctx.font = `700 36px ${fontFamily}`;
+    const totalDateW = dateParts.reduce((acc, p) => acc + ctx.measureText(p.t).width, 0);
+    let dx = X + TW - 30 - totalDateW;
+    dateParts.forEach(p => {
+      ctx.fillStyle = p.v ? VALUE_CLR : LABEL_CLR;
+      ctx.fillText(p.t, dx, row02Y);
+      dx += ctx.measureText(p.t).width;
+    });
+
+    // 표 영역: 접수처(위치) + 5개 행 = 총 6행
+    // yTopEnd(192) ~ bottom: height = 1192 - 148 = 1044
+    // rowHeights: [86, 112, 108, 178, 224, 148] = 856 -> bottom area = 188
+    const rowHeights = [86, 112, 108, 178, 224, 148];
+    let curY = yTopEnd;
+    const rowYs = [curY];
+    rowHeights.forEach(h => {
+      curY += h;
+      rowYs.push(curY);
+      ctx.strokeStyle = LINE_CLR;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(X, curY); ctx.lineTo(X + TW, curY);
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.moveTo(X + LW, yTopEnd); ctx.lineTo(X + LW, rowYs[6]);
+    ctx.stroke();
+
+    // Left labels (모두 회색)
+    ctx.fillStyle = LABEL_CLR;
+    ctx.font = `700 36px ${fontFamily}`;
+    ctx.fillText("접수처(위치)", X + 30, rowYs[0] + rowHeights[0]/2);
+    ctx.fillText("버스출발지(번호)/시간", X + 30, rowYs[1] + rowHeights[1]/2);
+    ctx.fillText("T1 / T2 도착시간", X + 30, rowYs[2] + rowHeights[2]/2);
+    ctx.fillText("승객정보", X + 30, rowYs[3] + 62);
+    ctx.font = `600 33px ${fontFamily}`;
+    ctx.fillText("(이름/전화번호/항공편 정보)", X + 30, rowYs[3] + 118);
+    ctx.font = `700 36px ${fontFamily}`;
+    ctx.fillText("분실(찾는) 짐 특징", X + 30, rowYs[4] + rowHeights[4]/2);
+    ctx.fillText("특이 사항", X + 30, rowYs[5] + 48);
+    ctx.font = `600 32px ${fontFamily}`;
+    ctx.fillText("(바뀐 경우 바뀐짐 특징)", X + 30, rowYs[5] + 100);
+
+    // Row 0 right: 접수처(위치) 값 (검정)
+    ctx.fillStyle = VALUE_CLR;
+    ctx.font = `700 40px ${fontFamily}`;
+    ctx.fillText(rec.locFinal || "-", X + LW + 32, rowYs[0] + rowHeights[0]/2);
+
+    // Row 1 right: 버스출발지(번호)/시간 (도착시간처럼 출발지/숫자는 검정, '/'·'시'·'분'은 진한 회색)
+    const bt = normalizeTimeParts(rec.busTime);
+    const originText = [rec.busNo, rec.busOrigin].filter(Boolean).join(" ") || "-";
+    const busParts = [{ t: originText, v: true }, { t: "   /   ", v: false }];
+    if(bt){
+      busParts.push({ t: bt.hh, v: true }, { t: " 시   ", v: false }, { t: bt.mm, v: true }, { t: " 분", v: false });
+    } else {
+      busParts.push({ t: rec.busTime || "-", v: true });
+    }
+    const fullBusStr = busParts.map(p => p.t).join("");
+    const busFontSz = fitText(ctx, fullBusStr, RW - 60, 40, 24, true);
+    ctx.font = `700 ${busFontSz}px ${fontFamily}`;
+    let bx = X + LW + 32;
+    const r1Y = rowYs[1] + rowHeights[1]/2;
+    busParts.forEach(p => {
+      ctx.fillStyle = p.v ? VALUE_CLR : LABEL_CLR;
+      ctx.fillText(p.t, bx, r1Y);
+      bx += ctx.measureText(p.t).width;
+    });
+
+    // Row 2 right: T1 / T2 도착시간
+    const r2Y = rowYs[2] + rowHeights[2]/2;
+    const arrTerm = rec.arrTerm || (rec.arrT2 && !rec.arrT1 ? "T2" : "T1");
+    ctx.font = `700 38px ${fontFamily}`;
+    ctx.fillStyle = arrTerm === "T1" ? VALUE_CLR : LABEL_CLR;
+    ctx.fillText("T1", X + LW + 38, r2Y);
+    if(arrTerm === "T1"){
+      ctx.save(); ctx.strokeStyle = VALUE_CLR; ctx.lineWidth = 3.6; ctx.beginPath();
+      ctx.arc(X + LW + 61, r2Y, 31, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+    }
+    ctx.fillStyle = LABEL_CLR;
+    ctx.fillText("/", X + LW + 108, r2Y);
+    ctx.fillStyle = arrTerm === "T2" ? VALUE_CLR : LABEL_CLR;
+    ctx.fillText("T2", X + LW + 140, r2Y);
+    if(arrTerm === "T2"){
+      ctx.save(); ctx.strokeStyle = VALUE_CLR; ctx.lineWidth = 3.6; ctx.beginPath();
+      ctx.arc(X + LW + 164, r2Y, 31, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+    }
+
+    const at = normalizeTimeParts(rec.arrTime);
+    const arrParts = at
+      ? [{t: at.hh, v:true}, {t: " 시   ", v:false}, {t: at.mm, v:true}, {t: " 분", v:false}]
+      : [{t: rec.arrTime || "", v:true}];
+    ctx.font = `700 40px ${fontFamily}`;
+    let ax = X + LW + 260;
+    arrParts.forEach(p => {
+      ctx.fillStyle = p.v ? VALUE_CLR : LABEL_CLR;
+      ctx.fillText(p.t, ax, r2Y);
+      ax += ctx.measureText(p.t).width;
+    });
+
+    // Row 3 right: 승객정보 + 동의 2개 (라벨 회색, 체크박스 바로 옆!)
+    const phoneDisp = formatPhone(rec.paxPhone);
+    const paxLine = [rec.paxName, phoneDisp, rec.paxFlight].filter(Boolean).join("  /  ");
+    fitText(ctx, paxLine || "-", RW - 60, 39, 24, true);
+    ctx.fillStyle = VALUE_CLR;
+    ctx.fillText(paxLine || "-", X + LW + 32, rowYs[3] + 58);
+
+    ctx.font = `600 32px ${fontFamily}`;
+    const agY = rowYs[3] + 130;
+    let agX = X + LW + 32;
+    const t1 = "개인정보제공동의";
+    ctx.fillStyle = LABEL_CLR;
+    ctx.fillText(t1, agX, agY);
+    agX += ctx.measureText(t1).width + 10;
+    drawCheckbox(ctx, agX, agY - 14, 28, rec.agreePrivacy);
+    agX += 28 + 14;
+    const t2 = "/ 상대방에게 연락처 제공동의";
+    ctx.fillStyle = LABEL_CLR;
+    ctx.fillText(t2, agX, agY);
+    agX += ctx.measureText(t2).width + 10;
+    drawCheckbox(ctx, agX, agY - 14, 28, rec.agreeContact);
+
+    // Row 4 right: 분실(찾는) 짐 특징 (항목명 회색, 내용 검정)
+    ctx.font = `700 36px ${fontFamily}`;
+    const drawKV = (lbl, val, x, y, maxW) => {
+      ctx.fillStyle = LABEL_CLR;
+      ctx.font = `700 36px ${fontFamily}`;
+      ctx.fillText(lbl, x, y);
+      const lw = ctx.measureText(lbl).width + 14;
+      const vStr = val || "-";
+      fitText(ctx, vStr, maxW - lw, 38, 24, true);
+      ctx.fillStyle = VALUE_CLR;
+      ctx.fillText(vStr, x + lw, y);
+    };
+    drawKV("색상:", rec.bagColor, X + LW + 32, rowYs[4] + 58, 420);
+    drawKV("브랜드:", rec.bagBrand, X + LW + 470, rowYs[4] + 58, RW - 500);
+    drawKV("기타:", rec.bagEtc, X + LW + 32, rowYs[4] + 138, RW - 60);
+
+    // Row 5 right: 특이 사항 (검정, 사진 첨부만 있고 글이 비어있으면 '공유된 사진 참고')
+    ctx.fillStyle = VALUE_CLR;
+    ctx.font = `700 36px ${fontFamily}`;
+    const spText = (rec.specialNote && rec.specialNote.trim()) ? rec.specialNote : (rec.bagPhoto ? "공유된 사진 참고" : "");
+    const spLines = wrapTextLines(ctx, spText, RW - 64).slice(0, 2);
+    spLines.forEach((ln, idx) => {
+      ctx.fillText(ln, X + LW + 32, rowYs[5] + 48 + idx * 50);
+    });
+
+    // Bottom Row: 추가 확인사항 (회색) + 메모 (검정) + 상황종료 (회색)
+    const botTop = rowYs[6];
+    ctx.fillStyle = LABEL_CLR;
+    ctx.font = `700 36px ${fontFamily}`;
+    ctx.fillText("✓ 추가 확인사항", X + 30, botTop + 38);
+
+    const exY = botTop + 100;
+    const exItems = [
+      { k: "1", label: "① 방송송출", x: X + 30 },
+      { k: "2", label: "② 버스회사전화", x: X + 340 },
+      { k: "3", label: "③ 안내데스크", x: X + 710 },
+      { k: "4", label: "④ 유실물관리소", x: X + 1050 }
+    ];
+    exItems.forEach(it => {
+      const ex = (rec.extras && rec.extras[it.k]) || {checked:false, note:""};
+      ctx.font = `700 34px ${fontFamily}`;
+      ctx.fillStyle = LABEL_CLR;
+      ctx.fillText(it.label, it.x, exY);
+      const lw = ctx.measureText(it.label).width + 10;
+      drawCheckbox(ctx, it.x + lw, exY - 15, 30, ex.checked);
+      if(ex.note){
+        ctx.font = `700 28px ${fontFamily}`;
+        ctx.fillStyle = VALUE_CLR;
+        ctx.fillText(ex.note, it.x + 30, exY + 42);
+      }
+    });
+
+    ctx.fillStyle = LABEL_CLR;
+    ctx.font = `700 34px ${fontFamily}`;
+    const clLbl = "상황종료";
+    const clW = ctx.measureText(clLbl).width;
+    const clLblX = X + TW - 76 - clW;
+    ctx.fillText(clLbl, clLblX, Y + TH - 32);
+    drawCheckbox(ctx, X + TW - 62, Y + TH - 47, 30, rec.closed);
+    if(rec.closed && rec.closedAt){
+      ctx.fillStyle = VALUE_CLR;
+      ctx.font = `700 30px ${fontFamily}`;
+      const ctW = ctx.measureText(rec.closedAt).width;
+      ctx.fillText(rec.closedAt, clLblX - 18 - ctW, Y + TH - 32);
+    }
+
+    return canvas;
+  }
+
+  function openPreviewForRecord(rec){
+    const canvas = renderFormImage(rec);
+    lastDataUrl = canvas.toDataURL("image/png");
+    document.getElementById("previewImg").src = lastDataUrl;
+    const shareLink = document.getElementById("shareImgBtn");
+    const stampName = `버스짐바뀜대장_${(rec.date || "").replace(/-/g, "") || Date.now()}.png`;
+    shareLink.href = lastDataUrl;
+    shareLink.download = stampName;
+    canvas.toBlob(b => { lastBlob = b; }, "image/png");
+
+    lastLostPhotoUrl = rec.lostPhoto || null;
+    lastLostPngBlob = null;
+    const lostEl = document.getElementById("previewLostImg");
+    if(lastLostPhotoUrl){
+      lostEl.src = lastLostPhotoUrl;
+      lostEl.style.display = "block";
+      dataUrlToPngBlob(lastLostPhotoUrl).then(b => { lastLostPngBlob = b; });
+    } else {
+      lostEl.style.display = "none";
+      lostEl.src = "";
+    }
+
+    lastExtraPhotoUrl = rec.bagPhoto || null;
+    lastExtraPngBlob = null;
+    const extraEl = document.getElementById("previewExtraImg");
+    if(lastExtraPhotoUrl){
+      extraEl.src = lastExtraPhotoUrl;
+      extraEl.style.display = "block";
+      dataUrlToPngBlob(lastExtraPhotoUrl).then(b => { lastExtraPngBlob = b; });
+    } else {
+      extraEl.style.display = "none";
+      extraEl.src = "";
+    }
+
+    const totalCnt = 1 + (lastLostPhotoUrl ? 1 : 0) + (lastExtraPhotoUrl ? 1 : 0);
+    document.getElementById("imgModalTitle").textContent = totalCnt > 1
+      ? `보고용 양식 + 첨부 사진 (총 ${totalCnt}장)`
+      : "보고용 양식 이미지";
+    document.getElementById("imgModal").classList.add("open");
+  }
+
+  function renderRecordList(){
+    const box = document.getElementById("recordList");
+    const all = loadRecords().sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+    const openCnt = all.filter(r => !r.closed).length;
+    const closedCnt = all.filter(r => !!r.closed).length;
+    document.getElementById("listBadge").textContent = openCnt;
+    document.querySelector('#listFilter [data-filter="OPEN"]').textContent = `진행중 (${openCnt})`;
+    document.querySelector('#listFilter [data-filter="CLOSED"]').textContent = `상황종료 (${closedCnt})`;
+    document.querySelector('#listFilter [data-filter="ALL"]').textContent = `전체 (${all.length})`;
+    const filtered = all.filter(r => {
+      if(state.listFilter === "OPEN") return !r.closed;
+      if(state.listFilter === "CLOSED") return !!r.closed;
+      return true;
+    });
+    if(!filtered.length){
+      box.innerHTML = `<div class="empty-state">저장된 대장이 없어요.<br>작성 탭에서 양식을 만들면 여기에도 차곡차곡 저장돼요!</div>`;
+      return;
+    }
+    box.innerHTML = filtered.map(r => {
+      const typeLabel = [r.caseLost?"짐 분실":"", r.caseSwap?"짐 바뀜":""].filter(Boolean).join("·") || "미지정";
+      const statusBadge = r.closed ? `<span class="tag tag-green">상황종료</span>` : `<span class="tag tag-red">진행 중</span>`;
+      const arrT = r.arrTerm || (r.arrT2 && !r.arrT1 ? "T2" : "T1");
+      const paxText = [r.paxName || "미기입", r.paxPhone ? formatPhone(r.paxPhone) : "", r.paxFlight || ""].filter(Boolean).join(" / ");
+      const busDep = [r.busNo, r.busOrigin, r.busTime].filter(Boolean).join(" ") || "-";
+      const busArr = [arrT, r.arrTime || ""].filter(Boolean).join(" ");
+      const bagParts = [];
+      if(r.bagColor) bagParts.push(r.bagColor);
+      if(r.bagBrand && r.bagBrand !== "X" && r.bagBrand !== "-") bagParts.push(r.bagBrand);
+      if(r.bagEtc) bagParts.push(r.bagEtc);
+      const bagText = bagParts.length ? bagParts.join(" · ") : "-";
+      const cleanNote = r.specialNote ? r.specialNote.split(/\r?\n+/).map(s => s.trim()).filter(Boolean).join(", ") : "";
+      const swappedText = [cleanNote, r.bagPhoto ? "사진 첨부됨" : ""].filter(Boolean).join(" · ") || "-";
+      const hlCls = state.highlightId === r.id ? (r.closed ? " just-moved is-closed" : " just-moved") : "";
+      return `
+        <div class="list-card${hlCls}" data-card-id="${r.id}">
+          <div class="list-top">
+            <div class="badge-group">
+              <span class="tag tag-blue">${r.term} ${r.locFinal}</span>
+              <span class="tag tag-gray">${typeLabel}</span>
+              ${statusBadge}
+            </div>
+            <span style="font-size:12px;color:#6B7280;">${r.recDate} ${r.recTime||""}</span>
+          </div>
+          <div class="list-meta">
+            <b>승객정보</b> : ${paxText}<br>
+            <b>버스</b> : ${busDep} → ${busArr}<br>
+            <b>찾는짐</b> : ${bagText}<br>
+            <b>바뀐짐</b> : ${swappedText}${r.closed ? `<br><b style="color:#15803D;">상황종료</b> : ${r.closedAt || "완료"}` : ""}
+          </div>
+          <div class="list-actions has-del">
+            <button type="button" class="btn-sm primary" data-act="img" data-id="${r.id}">양식 보기</button>
+            <button type="button" class="btn-sm" data-act="edit" data-id="${r.id}">수정</button>
+            <button type="button" class="btn-sm ${r.closed?'':'done'}" data-act="toggle" data-id="${r.id}">${r.closed?"진행중으로":"상황종료"}</button>
+            <button type="button" class="btn-sm danger" data-act="del" data-id="${r.id}">삭제</button>
+          </div>
+        </div>`;
+    }).join("");
+
+    box.querySelectorAll("[data-act]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const allRecs = loadRecords();
+        const rec = allRecs.find(x => x.id === btn.dataset.id);
+        if(!rec) return;
+        const act = btn.dataset.act;
+        if(act === "img") openPreviewForRecord(rec);
+        else if(act === "edit") loadRecordIntoForm(rec);
+        else if(act === "toggle"){
+          const rect = btn.getBoundingClientRect();
+          const toastY = rect.top - 28;
+          rec.closed = !rec.closed;
+          rec.closedAt = rec.closed ? nowMMDDHHMM() : null;
+          rec.updatedAt = Date.now();
+          saveRecords(allRecs);
+          if(rec.closed && state.listFilter === "OPEN"){
+            state.listFilter = "CLOSED";
+            document.querySelectorAll("#listFilter .tf-btn").forEach(x => x.classList.toggle("active", x.dataset.filter === "CLOSED"));
+          } else if(!rec.closed && state.listFilter === "CLOSED"){
+            state.listFilter = "OPEN";
+            document.querySelectorAll("#listFilter .tf-btn").forEach(x => x.classList.toggle("active", x.dataset.filter === "OPEN"));
+          }
+          state.highlightId = rec.id;
+          renderRecordList();
+          const movedCard = document.querySelector(`.list-card[data-card-id="${rec.id}"]`);
+          if(movedCard){
+            movedCard.scrollIntoView({ behavior: "smooth", block: "center" });
+            clearTimeout(window._hlFadeTid);
+            clearTimeout(window._hlClearTid);
+            window._hlFadeTid = setTimeout(() => {
+              const el = document.querySelector(`.list-card[data-card-id="${rec.id}"]`);
+              if(el) el.classList.remove("just-moved", "is-closed");
+            }, 1800);
+            window._hlClearTid = setTimeout(() => {
+              if(state.highlightId === rec.id) state.highlightId = null;
+            }, 2400);
+          }
+          showToast(rec.closed ? "상황종료로 바꿨어요!" : "진행 중으로 되돌렸어요!", toastY);
+        }
+        else if(act === "del"){
+          if(!btn.classList.contains("armed")){
+            btn.classList.add("armed");
+            btn.textContent = "삭제하기";
+            clearTimeout(btn._armTid);
+            btn._armTid = setTimeout(() => {
+              btn.classList.remove("armed");
+              btn.textContent = "삭제";
+            }, 2500);
+            return;
+          }
+          const rect = btn.getBoundingClientRect();
+          const toastY = rect.top - 28;
+          const next = allRecs.filter(x => x.id !== btn.dataset.id);
+          saveRecords(next);
+          if(state.editingId === btn.dataset.id) state.editingId = null;
+          renderRecordList();
+          showToast("기록을 삭제했어요", toastY);
+        }
+      });
+    });
+  }
+
+  function switchTab(tabId){
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+    document.querySelectorAll(".content").forEach(c => c.classList.toggle("active", c.id === tabId));
+    if(tabId === "tab2") renderRecordList();
+  }
+
+  // Event bindings
+  document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  document.querySelectorAll("#termSeg .seg-btn").forEach(b => b.addEventListener("click", () => {
+    state.term = b.dataset.val;
+    state.loc = COUNTERS[state.term][0];
+    state.arrTerm = state.term;
+    syncButtonsUI();
+  }));
+  document.querySelectorAll("#caseTypeSeg .seg-btn").forEach(b => b.addEventListener("click", () => {
+    const isLost = b.dataset.type === "lost";
+    state.caseLost = isLost;
+    state.caseSwap = !isLost;
+    syncButtonsUI();
+  }));
+  document.querySelectorAll("#arrTermSeg .seg-btn").forEach(b => b.addEventListener("click", () => {
+    state.arrTerm = b.dataset.arr;
+    syncButtonsUI();
+  }));
+  document.getElementById("agreePrivacyBtn").addEventListener("click", () => { state.agreePrivacy = !state.agreePrivacy; syncButtonsUI(); });
+  document.getElementById("agreeContactBtn").addEventListener("click", () => { state.agreeContact = !state.agreeContact; syncButtonsUI(); });
+
+  document.querySelectorAll(".extra-check-item").forEach(el => {
+    const toggle = () => {
+      const k = el.dataset.extra;
+      state.extras[k].checked = !state.extras[k].checked;
+      el.classList.toggle("active", state.extras[k].checked);
+      el.querySelector(".chk-mark").textContent = state.extras[k].checked ? "☑" : "☐";
+    };
+    el.querySelector(".extra-check-head").addEventListener("click", toggle);
+    el.querySelector(".extra-chk-right").addEventListener("click", toggle);
+  });
+
+  // 항공정보 한영 자동변환
+  const elPaxFlight = document.getElementById("paxFlight");
+  let flightComposing = false;
+  elPaxFlight.addEventListener("compositionstart", () => { flightComposing = true; });
+  elPaxFlight.addEventListener("compositionend", () => {
+    flightComposing = false;
+    elPaxFlight.value = convertImmediateJamo(elPaxFlight.value, true);
+  });
+  elPaxFlight.addEventListener("input", () => {
+    if(flightComposing) return;
+    elPaxFlight.value = convertImmediateJamo(elPaxFlight.value, true);
+  });
+  elPaxFlight.addEventListener("blur", () => {
+    elPaxFlight.value = convertJamoTokensToEng(elPaxFlight.value, true);
+  });
+
+  document.getElementById("paxPhone").addEventListener("blur", e => {
+    e.target.value = formatPhone(e.target.value);
+  });
+  document.getElementById("paxPhone").addEventListener("input", e => {
+    const d = e.target.value.replace(/\D/g, "");
+    if(d.length === 11 && d.startsWith("01")) e.target.value = formatPhone(d);
+  });
+
+  // 시간 blur 정규화
+  ["recTime", "busTime", "arrTime"].forEach(id => {
+    document.getElementById(id).addEventListener("blur", e => {
+      const p = normalizeTimeParts(e.target.value);
+      if(p) e.target.value = p.colon;
+    });
+  });
+
+  document.getElementById("newFormTopBtn").addEventListener("click", () => {
+    resetForm();
+    switchTab("tab1");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("새 대장을 작성할 수 있어요");
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    if(state.editingId){
+      const rec = collectFormRecord();
+      const list = loadRecords();
+      const idx = list.findIndex(x => x.id === rec.id);
+      if(idx >= 0) list[idx] = rec;
+      else list.unshift(rec);
+      saveRecords(list);
+      resetForm();
+      switchTab("tab2");
+      showToast("수정을 완료했어요!");
+    } else {
+      if(!btn.classList.contains("armed")){
+        btn.classList.add("armed");
+        btn.textContent = "초기화 하기";
+        clearTimeout(btn._armTid);
+        btn._armTid = setTimeout(() => {
+          btn.classList.remove("armed");
+          btn.textContent = "초기화";
+        }, 2500);
+        return;
+      }
+      const rect = btn.getBoundingClientRect();
+      clearTimeout(btn._armTid);
+      btn.classList.remove("armed");
+      resetForm();
+      showToast("입력칸을 초기화했어요", rect.top - 28);
+    }
+  });
+
+  document.getElementById("generateBtn").addEventListener("click", () => {
+    const rec = collectFormRecord();
+    const list = loadRecords();
+    const idx = list.findIndex(x => x.id === rec.id);
+    if(idx >= 0) list[idx] = rec;
+    else list.unshift(rec);
+    saveRecords(list);
+    state.editingId = rec.id;
+    syncButtonsUI();
+    openPreviewForRecord(rec);
+  });
+
+  document.querySelectorAll("#listFilter .tf-btn").forEach(b => b.addEventListener("click", () => {
+    state.listFilter = b.dataset.filter;
+    document.querySelectorAll("#listFilter .tf-btn").forEach(x => x.classList.toggle("active", x === b));
+    renderRecordList();
+  }));
+
+  document.getElementById("lostPhotoInp").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if(!f) return;
+    compressImageFile(f, "찾는짐", "rgba(37, 99, 235, 0.92)", dataUrl => {
+      state.lostPhoto = dataUrl;
+      renderLostPhotoBox();
+    });
+  });
+
+  document.getElementById("photoLibraryInp").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if(!f) return;
+    compressImageFile(f, "바뀐짐", "rgba(234, 88, 12, 0.92)", dataUrl => {
+      state.bagPhoto = dataUrl;
+      renderPhotoBox();
+    });
+  });
+
+  document.getElementById("closeModalBtn").addEventListener("click", () => {
+    document.getElementById("imgModal").classList.remove("open");
+  });
+
+  function triggerDataUrlDownload(dataUrl, fileName){
+    if(!dataUrl) return;
+    try{
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = fileName;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch(_){
+      window.open(dataUrl, "_blank");
+    }
+  }
+
+  document.getElementById("shareImgBtn").addEventListener("click", async (e) => {
+    const ts = Date.now();
+    const formName = document.getElementById("shareImgBtn").download || `버스짐바뀜대장_${ts}.png`;
+    const files = [];
+    try{
+      if(lastBlob) files.push(new File([lastBlob], formName, { type: "image/png" }));
+      if(lastLostPngBlob) files.push(new File([lastLostPngBlob], `찾는짐_${ts}.png`, { type: "image/png" }));
+      if(lastExtraPngBlob) files.push(new File([lastExtraPngBlob], `바뀐짐_${ts}.png`, { type: "image/png" }));
+    } catch(_){}
+
+    // 갤럭시 카톡 인앱 등 blob 미지원 환경을 위해 data: URL 기반으로 공유/저장 처리
+    if(files.length > 0 && navigator.share && (!navigator.canShare || navigator.canShare({ files }))){
+      e.preventDefault();
+      try{
+        await navigator.share({ files });
+        return;
+      } catch(err){
+        if(err && err.name === "AbortError") return;
+        // 다중 파일 공유가 막힌 경우 양식 1장만 재시도
+        if(files.length > 1){
+          try{
+            const one = [files[0]];
+            if(!navigator.canShare || navigator.canShare({ files: one })){
+              await navigator.share({ files: one });
+              if(lastLostPhotoUrl) triggerDataUrlDownload(lastLostPhotoUrl, `찾는짐_${ts}.jpg`);
+              if(lastExtraPhotoUrl) triggerDataUrlDownload(lastExtraPhotoUrl, `바뀐짐_${ts}.jpg`);
+              return;
+            }
+          } catch(err2){
+            if(err2 && err2.name === "AbortError") return;
+          }
+        }
+      }
+      triggerDataUrlDownload(lastDataUrl, formName);
+      if(lastLostPhotoUrl) triggerDataUrlDownload(lastLostPhotoUrl, `찾는짐_${ts}.jpg`);
+      if(lastExtraPhotoUrl) triggerDataUrlDownload(lastExtraPhotoUrl, `바뀐짐_${ts}.jpg`);
+      return;
+    }
+
+    // navigator.share 미지원 환경: <a> 기본 data: URL 다운로드 + 첨부 사진 개별 저장
+    if(lastLostPhotoUrl){
+      setTimeout(() => triggerDataUrlDownload(lastLostPhotoUrl, `찾는짐_${ts}.jpg`), 250);
+    }
+    if(lastExtraPhotoUrl){
+      setTimeout(() => triggerDataUrlDownload(lastExtraPhotoUrl, `바뀐짐_${ts}.jpg`), 500);
+    }
+  });
+
+  // Init
+  resetForm();
+  document.getElementById("listBadge").textContent = loadRecords().filter(r => !r.closed).length;
+})();
+</script>
+</body>
+</html>
