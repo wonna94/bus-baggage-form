@@ -296,13 +296,13 @@
     <div class="header-top">
       <div>
         <h1>🧳 버스 짐바뀜 대장</h1>
-        <p>작성 후 이미지 공유로 바로 보고하세요</p>
+        <p>작성 후 이미지 공유로 바로 보고하세요<br>작성된 대장은 이 기기에서만 볼 수 있어요</p>
       </div>
       <button type="button" class="btn-new-top" id="newFormTopBtn">+ 새로 작성</button>
     </div>
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="tab1">📝 대장 작성</button>
-      <button type="button" class="tab-btn" data-tab="tab2">📋 접수 목록 <span class="badge-cnt" id="listBadge">0</span></button>
+      <button type="button" class="tab-btn" data-tab="tab2">📋 작성 목록 <span class="badge-cnt" id="listBadge">0</span></button>
     </div>
   </div>
 
@@ -1293,7 +1293,7 @@
       return true;
     });
     if(!filtered.length){
-      box.innerHTML = `<div class="empty-state">저장된 대장이 없어요.<br>작성 탭에서 양식을 만들면 여기에도 차곡차곡 저장돼요!</div>`;
+      box.innerHTML = `<div class="empty-state">작성된 대장이 없어요.<br>작성 탭에서 작성완료를 누르면 여기에 차곡차곡 저장돼요!</div>`;
       return;
     }
     box.innerHTML = filtered.map(r => {
