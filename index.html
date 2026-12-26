@@ -601,7 +601,7 @@
     return s;
   }
 
-  // Hangul-to-English counter code converter for ③ 안내데스크 memo input
+  // Hangul-to-English counter code converter for ALL ①~④ 추가 확인사항 memo inputs
   function convertDeskCounters(str) {
     let out = String(str || '');
     out = out.replace(/ㅣ(?=[0-9])/g, 'L');
@@ -619,29 +619,28 @@
     out = out.replace(/[a-z]+/g, m => m.toUpperCase());
     return out;
   }
-  const extraDeskNoteEl = document.getElementById('extraDeskNote');
-  if (extraDeskNoteEl) {
-    extraDeskNoteEl.addEventListener('input', (e) => {
+  document.querySelectorAll('.extra-note-inp').forEach(inp => {
+    inp.addEventListener('input', (e) => {
       if (e.isComposing) return;
-      const cur = extraDeskNoteEl.value;
+      const cur = inp.value;
       const next = convertDeskCounters(cur);
       if (next !== cur) {
-        const pos = extraDeskNoteEl.selectionStart;
-        extraDeskNoteEl.value = next;
+        const pos = inp.selectionStart;
+        inp.value = next;
         if (pos !== null) {
-          try { extraDeskNoteEl.setSelectionRange(pos, pos); } catch (_) {}
+          try { inp.setSelectionRange(pos, pos); } catch (_) {}
         }
       }
     });
-    extraDeskNoteEl.addEventListener('compositionend', () => {
-      const next = convertDeskCounters(extraDeskNoteEl.value);
-      if (next !== extraDeskNoteEl.value) extraDeskNoteEl.value = next;
+    inp.addEventListener('compositionend', () => {
+      const next = convertDeskCounters(inp.value);
+      if (next !== inp.value) inp.value = next;
     });
-    extraDeskNoteEl.addEventListener('blur', () => {
-      const next = convertDeskCounters(extraDeskNoteEl.value);
-      if (next !== extraDeskNoteEl.value) extraDeskNoteEl.value = next;
+    inp.addEventListener('blur', () => {
+      const next = convertDeskCounters(inp.value);
+      if (next !== inp.value) inp.value = next;
     });
-  }
+  });
 
   function nowHHMM(){
     const d = new Date();
